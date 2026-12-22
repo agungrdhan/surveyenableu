@@ -1,0 +1,700 @@
+/* ============================================================
+   EnableU - six-monthly feedback form  --  STYLESHEET v20
+   Paste into Elementor -> Site Settings -> Custom CSS
+
+   Check you have this version, not an older one: the selectors
+   below mention  elementor-field-group-  and the colours are set
+   as  var(--eu-magenta)  rather than raw hex codes. If what you
+   pasted says only  .eu-scale  and  #C72878 , it is the old copy
+   and the ratings will stay as plain radio buttons.
+
+   Elementor's CSS box may show orange warning triangles beside
+   lines using var(...) or place-items. Those are cosmetic - its
+   checker is older than the CSS it is reading. Red crosses would
+   matter, and this version has none.
+
+   Selectors inside the form are prefixed with .elementor-form so
+   they outrank Elementor's own field styling no matter which
+   stylesheet the theme loads last.
+
+   Covers the rating scale, the progress bar, the "what you missed"
+   list and the answer read-back in the thank-you pop-up.
+   ============================================================ */
+
+/* ============================================================
+   WHICH FIELDS GET STYLED
+
+   You do not have to add any CSS classes. Elementor automatically
+   puts  elementor-field-group-{your field ID}  on every field, and
+   the selectors below already match the IDs used in the guide:
+
+     relationship, mode,           -> choice cards
+     completed_by
+     q01_..., q02_... and so on    -> rating scale
+
+   If your Elementor version does show a "CSS Classes" box on a
+   field, you can use  eu-choice  or  eu-scale  there instead. Both
+   routes work, and using both together is harmless.
+   ============================================================ */
+
+/* Every element this file sizes is measured border-box, so padding and
+   borders never push a field past the edge of the screen. Elementor and
+   most themes already do this; stating it here means the file does not
+   depend on that. */
+.elementor-form .eu-scale .elementor-field-option label,
+.elementor-form [class*="elementor-field-group-q"] .elementor-field-option label,
+.elementor-form .eu-choice .elementor-field-option label,
+.elementor-form .elementor-field-group-relationship .elementor-field-option label,
+.elementor-form .elementor-field-group-mode .elementor-field-option label,
+.elementor-form .elementor-field-textual,
+.elementor-form .elementor-button,
+.elementor-form .elementor-field-group-completed_by .elementor-field-option label {
+  box-sizing: border-box;
+}
+
+:root {
+  --eu-magenta: #C72878;
+  --eu-magenta-deep: #8C003F;
+  --eu-magenta-tint: #F6DEEB;
+  --eu-petrol: #0A3953;
+  --eu-ink: #17171F;
+  --eu-muted: #5A5A66;
+  --eu-rule: #E2E2E6;
+  --eu-danger: #A3231A;
+  --eu-danger-bg: #FDF0EE;
+}
+
+/* == The rating scale ======================================= */
+.elementor-form .eu-scale .elementor-field-subgroup,
+.elementor-form [class*="elementor-field-group-q"] .elementor-field-subgroup {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+}
+
+.elementor-form .eu-scale .elementor-field-option,
+.elementor-form [class*="elementor-field-group-q"] .elementor-field-option { position: relative; }
+
+/* The radio stays in the page, invisible but full size over its label,
+   so keyboard and screen reader support keeps working. Never use
+   display:none here. */
+.elementor-form .eu-scale .elementor-field-option input[type="radio"],
+.elementor-form [class*="elementor-field-group-q"] .elementor-field-option input[type="radio"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.elementor-form .eu-scale .elementor-field-option label,
+.elementor-form [class*="elementor-field-group-q"] .elementor-field-option label {
+  display: grid;
+  place-items: center;
+  min-height: 56px;
+  padding: 4px;
+  background: #fff;
+  border: 2px solid var(--eu-rule);
+  border-radius: 10px;
+  font-weight: 700;
+  color: var(--eu-ink);
+  cursor: pointer;
+  transition: background .16s, border-color .16s, color .16s;
+}
+
+.elementor-form .eu-scale input[type="radio"]:checked + label,
+.elementor-form [class*="elementor-field-group-q"] input[type="radio"]:checked + label {
+  background: var(--eu-magenta);
+  border-color: var(--eu-magenta);
+  color: #fff;
+}
+
+.elementor-form .eu-scale input[type="radio"]:focus-visible + label,
+.elementor-form [class*="elementor-field-group-q"] input[type="radio"]:focus-visible + label {
+  outline: 3px solid var(--eu-petrol);
+  outline-offset: 3px;
+}
+
+/* Segments below the chosen one tint, so the row reads as a filled gauge.
+   The :not() guard stops all five filling in when N/A is picked. */
+.elementor-form .eu-scale .elementor-field-subgroup:not(:has(.elementor-field-option:last-child input:checked))   .elementor-field-option:has(~ .elementor-field-option input:checked) label,
+.elementor-form [class*="elementor-field-group-q"] .elementor-field-subgroup:not(:has(.elementor-field-option:last-child input:checked))   .elementor-field-option:has(~ .elementor-field-option input:checked) label {
+  background: var(--eu-magenta-tint);
+  border-color: var(--eu-magenta-tint);
+  color: var(--eu-magenta-deep);
+}
+
+/* Hover only where there is a real pointer, so a tap does not leave a
+   stuck hover state on a phone. */
+@media (hover: hover) {
+  .elementor-form .eu-scale .elementor-field-option label:hover,
+.elementor-form [class*="elementor-field-group-q"] .elementor-field-option label:hover { border-color: var(--eu-magenta); }
+}
+
+/* A missed statement, flagged by the error list */
+.elementor-form .eu-scale.eu-missing,
+.elementor-form [class*="elementor-field-group-q"].eu-missing {
+  background: var(--eu-danger-bg);
+  border-radius: 12px;
+  padding: 12px;
+  margin-inline: -12px;
+}
+
+/* ---- Submit and Start over, side by side ------------------- */
+.elementor-form .elementor-field-type-submit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+/* Marked important because the widget's Button Align setting emits
+
+     .elementor-button-align-stretch
+       .elementor-field-type-submit:not(.e-form__buttons__wrapper) .elementor-button
+         { flex-basis: 100% }
+
+   at four classes, which puts each button on its own row. Submit still
+   stretches to fill whatever Start over leaves. */
+.elementor-form .elementor-field-type-submit > button[type="submit"],
+.elementor-form .elementor-field-type-submit > input[type="submit"] {
+  flex: 1 1 260px !important;
+}
+
+.elementor-form .eu-startover {
+  flex: 0 0 auto !important;
+}
+
+@media (max-width: 480px) {
+  .elementor-form .elementor-field-type-submit > button[type="submit"],
+  .elementor-form .elementor-field-type-submit > input[type="submit"],
+  .elementor-form .eu-startover { flex: 1 1 100% !important; }
+}
+
+/* == Progress bar =========================================== */
+/* Floats below the top of the viewport as the page scrolls. Raise the
+   "top" value if it ever tucks under a sticky header. */
+.eu-spine {
+  position: sticky;
+  top: 32px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 24px;
+  margin-bottom: 24px;
+  background: #fff;
+  border: 1px solid var(--eu-rule);
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(23, 23, 31, .04),
+              0 8px 24px rgba(23, 23, 31, .09);
+}
+
+@media (max-width: 480px) {
+  .eu-spine { top: 24px; padding: 12px 16px; gap: 12px; }
+}
+.eu-spine__ticks { display: flex; gap: 3px; flex: 1 1 auto; min-width: 0; }
+.eu-tick {
+  flex: 1 1 0;
+  height: 7px;
+  border-radius: 999px;
+  background: #EDEDF0;
+  transition: background .2s;
+}
+.eu-tick.is-answered { background: var(--eu-magenta); }
+.eu-tick.is-missing { background: var(--eu-danger); }
+.eu-spine__count {
+  flex: 0 0 auto;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--eu-muted);
+  white-space: nowrap;
+}
+
+/* == What you missed ======================================== */
+.eu-errors {
+  margin-bottom: 24px;
+  padding: 20px;
+  background: var(--eu-danger-bg);
+  border: 2px solid var(--eu-danger);
+  border-radius: 12px;
+}
+.eu-errors__title { margin: 0 0 8px; font-weight: 700; color: var(--eu-danger); }
+.eu-errors ul { margin: 0; padding-left: 20px; }
+.eu-errors li { margin-bottom: 4px; }
+.eu-errors li.is-more { list-style: none; margin-left: -20px; font-weight: 700; color: var(--eu-danger); }
+.eu-errors a { color: var(--eu-danger); font-weight: 700; }
+
+/* == Answers shown back in the pop-up ======================= */
+.eu-readback__title { margin: 0 0 12px; font-weight: 700; }
+.eu-readback__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 320px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.eu-readback__list li { padding: 12px 0; border-bottom: 1px solid #EDEDF0; }
+.eu-readback__list li:last-child { border-bottom: 0; }
+.eu-readback__q { margin: 0 0 4px; font-size: 15px; line-height: 1.45; color: var(--eu-muted); }
+.eu-readback__a { margin: 0; font-weight: 700; color: var(--eu-magenta-deep); }
+.eu-readback__a.is-na { font-weight: 400; font-style: italic; color: var(--eu-muted); }
+
+/* == Phones ================================================= */
+@media (max-width: 480px) {
+  /* Stack N/A full width so the five numbers stay above 44px */
+  .elementor-form .eu-scale .elementor-field-subgroup,
+.elementor-form [class*="elementor-field-group-q"] .elementor-field-subgroup { grid-template-columns: repeat(5, 1fr); }
+  .elementor-form .eu-scale .elementor-field-option:last-child,
+.elementor-form [class*="elementor-field-group-q"] .elementor-field-option:last-child { grid-column: 1 / -1; margin-top: 4px; }
+
+  .eu-readback__list { max-height: none; overflow: visible; }
+}
+
+/* ============================================================
+   THE GATE FORM  (relationship + name / anonymous)
+   Put the class  eu-choice  in the Advanced -> CSS Classes box of
+   each radio field you want shown as cards.
+   Add  eu-choice-pair  as well to sit two options side by side.
+   ============================================================ */
+
+.elementor-form .eu-choice .elementor-field-subgroup,
+.elementor-form .elementor-field-group-relationship .elementor-field-subgroup,
+.elementor-form .elementor-field-group-mode .elementor-field-subgroup,
+.elementor-form .elementor-field-group-completed_by .elementor-field-subgroup {
+  display: grid;
+  gap: 10px;
+}
+
+/* Two across on wider screens, stacked on phones */
+@media (min-width: 640px) {
+  .elementor-form .eu-choice-pair .elementor-field-subgroup,
+.elementor-form .elementor-field-group-mode .elementor-field-subgroup,
+.elementor-form .elementor-field-group-completed_by .elementor-field-subgroup { grid-template-columns: 1fr 1fr; }
+}
+
+.elementor-form .eu-choice .elementor-field-option,
+.elementor-form .elementor-field-group-relationship .elementor-field-option,
+.elementor-form .elementor-field-group-mode .elementor-field-option,
+.elementor-form .elementor-field-group-completed_by .elementor-field-option { position: relative; }
+
+/* The radio itself stays put, invisible and full size over the card,
+   so keyboard and screen reader behaviour is untouched. */
+.elementor-form .eu-choice .elementor-field-option input[type="radio"],
+.elementor-form .elementor-field-group-relationship .elementor-field-option input[type="radio"],
+.elementor-form .elementor-field-group-mode .elementor-field-option input[type="radio"],
+.elementor-form .elementor-field-group-completed_by .elementor-field-option input[type="radio"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.elementor-form .eu-choice .elementor-field-option label,
+.elementor-form .elementor-field-group-relationship .elementor-field-option label,
+.elementor-form .elementor-field-group-mode .elementor-field-option label,
+.elementor-form .elementor-field-group-completed_by .elementor-field-option label {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-height: 56px;
+  padding: 18px 20px;
+  background: #fff;
+  border: 2px solid var(--eu-rule);
+  border-radius: 14px;
+  font-weight: 700;
+  color: var(--eu-ink);
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+
+/* The dot is drawn here, so the real radio can stay invisible */
+.elementor-form .eu-choice .elementor-field-option label::before,
+.elementor-form .elementor-field-group-relationship .elementor-field-option label::before,
+.elementor-form .elementor-field-group-mode .elementor-field-option label::before,
+.elementor-form .elementor-field-group-completed_by .elementor-field-option label::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  border: 2px solid var(--eu-muted);
+  border-radius: 50%;
+  background: #fff;
+}
+
+.elementor-form .eu-choice input[type="radio"]:checked + label,
+.elementor-form .elementor-field-group-relationship input[type="radio"]:checked + label,
+.elementor-form .elementor-field-group-mode input[type="radio"]:checked + label,
+.elementor-form .elementor-field-group-completed_by input[type="radio"]:checked + label {
+  border-color: var(--eu-magenta);
+  background: #FDF4F8;
+}
+.elementor-form .eu-choice input[type="radio"]:checked + label::before,
+.elementor-form .elementor-field-group-relationship input[type="radio"]:checked + label::before,
+.elementor-form .elementor-field-group-mode input[type="radio"]:checked + label::before,
+.elementor-form .elementor-field-group-completed_by input[type="radio"]:checked + label::before {
+  border-color: var(--eu-magenta);
+  background: radial-gradient(circle, var(--eu-magenta) 0 42%, #fff 44%);
+}
+.elementor-form .eu-choice input[type="radio"]:focus-visible + label,
+.elementor-form .elementor-field-group-relationship input[type="radio"]:focus-visible + label,
+.elementor-form .elementor-field-group-mode input[type="radio"]:focus-visible + label,
+.elementor-form .elementor-field-group-completed_by input[type="radio"]:focus-visible + label {
+  outline: 3px solid var(--eu-petrol);
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .elementor-form .eu-choice .elementor-field-option label:hover,
+.elementor-form .elementor-field-group-relationship .elementor-field-option label:hover,
+.elementor-form .elementor-field-group-mode .elementor-field-option label:hover,
+.elementor-form .elementor-field-group-completed_by .elementor-field-option label:hover {
+    border-color: var(--eu-magenta);
+    background: #FDF4F8;
+  }
+}
+
+/* Two-line options. Write the option as
+      Client :: I receive care and services.|client
+   and the JavaScript file splits it on the :: for you. */
+.eu-choice__text { display: block; }
+.eu-choice__label { display: block; font-weight: 700; }
+.eu-choice__hint {
+  display: block;
+  margin-top: 2px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--eu-muted);
+}
+
+/* ---- Each statement in its own card ------------------------
+   The sixteen statements and the comment box each sit in a card.
+   "This survey was completed by" is deliberately left plain, so the
+   cards read as the run of rated questions and nothing else.
+
+   The number is a CSS counter on the field group, so it follows the
+   order of the fields in Elementor. Reorder or delete a statement and
+   the numbering follows, with nothing to retype. */
+.elementor-form { counter-reset: eu-q; }
+
+.elementor-form [class*="elementor-field-group-q"],
+.elementor-form .elementor-field-group-comments {
+  background: #fff;
+  border: 1px solid var(--eu-rule);
+  border-radius: 14px;
+
+  /* Marked important because the form's Style tab emits a page-specific
+     rule that outranks this one:
+
+       .elementor-13219 .elementor-element.elementor-element-xxx .elementor-field-group
+         { padding-right: calc(10px/2); padding-left: calc(10px/2); }
+
+     That comes from Column Gap and applies to every field group, so
+     without this the cards get half the column gap instead of their own
+     padding. Row Gap does the same to margin-bottom. */
+  padding: 24px 24px 24px 32px !important;
+  margin-bottom: 16px !important;
+}
+
+.elementor-form [class*="elementor-field-group-q"] {
+  counter-increment: eu-q;
+}
+
+/* No trailing gap inside a card. Elementor gives the last element its own
+   bottom margin, which would otherwise show as dead space under the
+   buttons. */
+.elementor-form [class*="elementor-field-group-q"] > *:last-child,
+.elementor-form .elementor-field-group-comments > *:last-child {
+  margin-bottom: 0;
+}
+
+.elementor-form [class*="elementor-field-group-q"] > .elementor-field-label::before {
+  content: counter(eu-q, decimal-leading-zero) "\00A0\00B7\00A0";
+  color: var(--eu-magenta);
+  font-weight: 700;
+}
+
+@media (max-width: 480px) {
+  .elementor-form [class*="elementor-field-group-q"],
+  .elementor-form .elementor-field-group-comments {
+    padding: 18px 16px !important;
+  }
+}
+
+/* ---- "How the ratings work" key ----------------------------
+   Works with an ordinary Text Editor widget. Put eu-key in the
+   widget's Advanced -> CSS Classes box and write the content
+   normally: a heading, a numbered list, and the closing line. No
+   special markup needed.
+
+   The numbers come from a CSS counter with the native list markers
+   switched off, so the content stays a real <ol> that a screen reader
+   announces correctly, and renumbering can never drift. */
+.eu-key {
+  background: #fff;
+  border: 1px solid var(--eu-rule);
+  border-radius: 14px;
+  padding: 24px;
+}
+
+/* Whatever the class landed on - the Text Editor widget, its column, or the
+   section around it - strip the horizontal padding of everything between the
+   card and the text. Otherwise the card draws at full width while the content
+   stays inside the column's own padding, leaving a wide empty margin down the
+   left. The card supplies its own 24px. */
+.eu-key .elementor-widget-container,
+.eu-key .elementor-widget,
+.eu-key .elementor-column,
+.eu-key .elementor-element-populated,
+.eu-key .elementor-widget-wrap,
+.eu-key .elementor-container,
+.eu-key .e-con,
+.eu-key .e-con-inner {
+  padding-left: 0;
+  padding-right: 0;
+  margin-left: 0;
+  margin-right: 0;
+  max-width: none;
+}
+
+/* If the class went on a section, that section carries the site's own
+   48px 5% padding, which would sit inside the card. */
+.eu-key.elementor-section {
+  padding: 24px;
+}
+
+/* No trailing gap under the last line. Elementor's wrappers and the theme
+   both add a bottom margin that would otherwise show as dead space inside
+   the card. */
+.eu-key > *:last-child,
+.eu-key .elementor-widget:last-child,
+.eu-key .elementor-widget-container > *:last-child,
+.eu-key .elementor-widget-wrap > *:last-child {
+  margin-bottom: 0;
+}
+
+.eu-key h1, .eu-key h2, .eu-key h3,
+.eu-key h4, .eu-key h5, .eu-key h6,
+.eu-key .eu-key__title {
+  margin: 0 0 14px;
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1.3;
+  color: var(--eu-ink);
+}
+
+/* Flex rather than equal columns: the five labels are different
+   lengths, and 1fr columns force "Strongly disagree" onto two lines
+   while leaving "Agree" with room to spare. */
+.eu-key ol,
+.eu-key .eu-key__scale {
+  list-style: none;
+  counter-reset: eu-key;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  margin: 0 0 14px;
+  padding: 0;
+}
+
+/* Five columns, so the fifth can never drop to a second row. Flex would
+   wrap as soon as the five items were a pixel wider than the space, which
+   is easy to hit when the widget sits inside a padded column. Grid keeps
+   them on one line and lets a label wrap inside its own column instead. */
+@media (min-width: 640px) {
+  .eu-key ol,
+  .eu-key .eu-key__scale {
+    display: grid;
+    grid-template-columns: repeat(5, auto);
+    justify-content: space-between;
+    gap: 10px 16px;
+  }
+
+  .eu-key ol li,
+  .eu-key .eu-key__scale li { white-space: normal; }
+}
+
+.eu-key ol li,
+.eu-key .eu-key__scale li {
+  counter-increment: eu-key;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  font-size: 15px;
+  color: var(--eu-ink);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.eu-key ol li::before,
+.eu-key .eu-key__scale li::before {
+  content: counter(eu-key);
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--eu-magenta-tint);
+  color: var(--eu-magenta-deep);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.eu-key p,
+.eu-key .eu-key__na {
+  margin: 0;
+  font-size: 15px;
+  color: var(--eu-muted);
+}
+.eu-key p strong,
+.eu-key .eu-key__na strong { color: var(--eu-ink); }
+
+@media (max-width: 480px) {
+  .eu-key { padding: 18px 16px; }
+}
+
+/* ---- "Answering as" banner on a survey page ---------------- */
+.eu-respondent {
+  margin: 0 0 24px;
+  padding: 14px 20px;
+  background: #FDF4F8;
+  border: 1px solid var(--eu-magenta-tint);
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--eu-magenta-deep);
+}
+
+/* ---- The name box, hidden until it is wanted ---------------
+   Elementor lays field groups out with flex, which beats a plain
+   [hidden], so this states it. */
+.elementor-form .elementor-field-group[hidden] { display: none !important; }
+
+.eu-note {
+  margin: 14px 0 0;
+  padding: 14px 20px;
+  background: #FDF4F8;
+  border: 1px solid var(--eu-magenta-tint);
+  border-radius: 14px;
+  font-size: 15px;
+  color: var(--eu-magenta-deep);
+}
+
+/* ---- Field labels, inputs and buttons ---------------------- */
+
+/* Elementor normally puts the label on its own line above the field.
+   These two lines make sure that holds whatever theme you are on. */
+.elementor-form .elementor-field-label {
+  flex-basis: 100%;
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--eu-ink);
+  margin-bottom: 10px;
+}
+.elementor-form .elementor-field-textual { width: 100%; }
+.elementor-form .eu-choice .elementor-field-subgroup,
+.elementor-form .elementor-field-group-relationship .elementor-field-subgroup,
+.elementor-form .elementor-field-group-mode .elementor-field-subgroup,
+.elementor-form .elementor-field-group-completed_by .elementor-field-subgroup { width: 100%; }
+
+.elementor-form .elementor-field-textual {
+  min-height: 56px;
+  padding: 12px 18px;
+  background: #fff;
+  border: 2px solid var(--eu-rule);
+  border-radius: 10px;
+  font-size: 17px;
+  color: var(--eu-ink);
+  line-height: 1.5;
+}
+.elementor-form .elementor-field-textual:focus {
+  border-color: var(--eu-magenta);
+  box-shadow: none;
+  outline: 3px solid var(--eu-petrol);
+  outline-offset: 1px;
+}
+
+/* Pill buttons, as on the rest of the site */
+.elementor-form .elementor-button {
+  min-height: 56px;
+  padding: 14px 32px;
+  border-radius: 999px;
+  border: 2px solid var(--eu-magenta);
+  background: var(--eu-magenta);
+  color: #fff;
+  font-weight: 700;
+  font-size: 17px;
+  transition: background .15s, border-color .15s, color .15s;
+}
+@media (hover: hover) {
+  .elementor-form .elementor-button:hover {
+    background: var(--eu-magenta-deep);
+    border-color: var(--eu-magenta-deep);
+    color: #fff;
+  }
+}
+
+/* "Back" reads as the quieter of the two.
+
+   Elementor's Style tab writes page-specific selectors such as
+   .elementor-11874 .elementor-element.elementor-element-abc .elementor-button
+   which outrank any plain class rule here. These declarations are
+   therefore marked important. It is the only place in this file that
+   needs it, and it is deliberate: without it, whatever you set under
+   Style -> Buttons paints both buttons the same magenta.
+
+   Two selectors because the class differs slightly between Elementor
+   versions; matching on "button-previous" catches both. */
+.elementor-form .e-form__buttons__wrapper__button-previous,
+.elementor-form [class*="button-previous"],
+.elementor-form .eu-startover {
+  background: #fff !important;
+  background-color: #fff !important;
+  color: var(--eu-ink) !important;
+  border: 2px solid var(--eu-rule) !important;
+}
+
+@media (hover: hover) {
+  .elementor-form .e-form__buttons__wrapper__button-previous:hover,
+  .elementor-form [class*="button-previous"]:hover,
+  .elementor-form .eu-startover:hover {
+    background: #fff !important;
+    background-color: #fff !important;
+    border-color: var(--eu-magenta) !important;
+    color: var(--eu-magenta-deep) !important;
+  }
+}
+
+.elementor-form .e-form__buttons__wrapper {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.elementor-form .e-form__buttons__wrapper .elementor-button { width: auto; }
+
+/* Step indicator in brand colours */
+.e-form__indicators__indicator--state-active .e-form__indicators__indicator__progress,
+.e-form__indicators__indicator--state-completed .e-form__indicators__indicator__progress {
+  background-color: var(--eu-magenta);
+  color: #fff;
+}
+.e-form__indicators__indicator__label { font-weight: 600; color: var(--eu-muted); }
+
+@media (max-width: 480px) {
+  .elementor-form .e-form__buttons__wrapper .elementor-button { width: 100%; }
+  .elementor-form .eu-choice .elementor-field-option label,
+.elementor-form .elementor-field-group-relationship .elementor-field-option label,
+.elementor-form .elementor-field-group-mode .elementor-field-option label,
+.elementor-form .elementor-field-group-completed_by .elementor-field-option label { padding: 16px; }
+}

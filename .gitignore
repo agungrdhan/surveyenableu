@@ -1,0 +1,6 @@
+# Local tooling / OS
+.claude/
+.DS_Store
+.vercel/
+
+# Nothing here is built, so there is no build output to ignore.
