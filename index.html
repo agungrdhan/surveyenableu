@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Six-monthly feedback — EnableU</title>
+<meta name="description" content="Six-monthly feedback survey for clients, family representatives and workers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="masthead">
+  <div class="shell masthead__inner">
+    <a class="brand" href="https://example.com/">
+      <span class="brand__badge">Enable<span class="brand__u">U</span></span>
+    </a>
+    <div class="masthead__contact">
+      <span class="masthead__meta">Six-monthly feedback</span>
+      <a class="masthead__phone" href="tel:1300000000">1300&nbsp;000&nbsp;000</a>
+    </div>
+  </div>
+</header>
+
+<!-- Progress spine: one tick per statement. Only shown during the survey. -->
+<div class="spine" id="spine" hidden>
+  <div class="shell spine__inner">
+    <div class="spine__ticks" id="spineTicks" aria-hidden="true"></div>
+    <p class="spine__count" id="spineCount" role="status" aria-live="polite">0 of 16 answered</p>
+  </div>
+</div>
+
+<main id="main" class="shell">
+
+  <!-- ─────────── Stage 1: filtering questions ─────────── -->
+  <section class="stage" id="stageGate" aria-labelledby="gateHeading">
+
+    <div class="step" id="gateStep1">
+      <p class="eyebrow"><span class="marker">1</span> Before you start</p>
+      <h1 class="display" id="gateHeading">Tell us how you know us</h1>
+      <p class="lede">Two quick questions, then we’ll open the right survey for you. It takes about five minutes.</p>
+
+      <fieldset class="field">
+        <legend class="label" id="relationshipLegend">Your relationship to the service</legend>
+        <div class="choices" id="relationshipChoices" role="radiogroup" aria-labelledby="relationshipLegend" aria-required="true"></div>
+        <p class="error" id="relationshipError" hidden>Choose one option to continue.</p>
+      </fieldset>
+
+      <div class="actions">
+        <button type="button" class="btn btn--primary" id="toStep2">Continue</button>
+      </div>
+    </div>
+
+    <div class="step" id="gateStep2" hidden>
+      <p class="eyebrow"><span class="marker">2</span> Before you start</p>
+      <h2 class="display" id="nameHeading">Your name</h2>
+      <p class="lede" id="nameLede">Give your name so we can follow up, or answer anonymously. Anonymous responses count exactly the same.</p>
+
+      <fieldset class="field">
+        <legend class="label" id="nameModeLabel">How would you like to answer?</legend>
+        <div class="choices choices--pair" id="nameModeChoices" role="radiogroup" aria-labelledby="nameModeLabel" aria-required="true"></div>
+        <p class="error" id="nameModeError" hidden>Choose whether to give your name or answer anonymously.</p>
+      </fieldset>
+
+      <div class="field" id="namedFields" hidden>
+        <div class="input-row">
+          <label class="label" for="respondentName">Your full name</label>
+          <input class="input" type="text" id="respondentName" name="respondentName" autocomplete="name" spellcheck="false">
+          <p class="error" id="respondentNameError" hidden>Enter your name, or choose to stay anonymous.</p>
+        </div>
+
+        <div class="input-row" id="clientNameRow" hidden>
+          <label class="label" for="clientName">Name of the client your feedback is about</label>
+          <p class="help" id="clientNameHelp">This lets us match your feedback to the right person’s care.</p>
+          <input class="input" type="text" id="clientName" name="clientName" autocomplete="off" spellcheck="false" aria-describedby="clientNameHelp">
+          <p class="error" id="clientNameError" hidden>Enter the client’s name so we know whose care this is about.</p>
+        </div>
+      </div>
+
+      <p class="note" id="anonNote" hidden>You won’t be asked for any names. Nothing in this survey identifies you.</p>
+
+      <div class="actions">
+        <button type="button" class="btn btn--ghost" id="backToStep1">Back</button>
+        <button type="button" class="btn btn--primary" id="toSurvey">Open my survey</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────── Stage 2: the survey ─────────── -->
+  <section class="stage" id="stageSurvey" hidden aria-labelledby="surveyHeading">
+    <form id="surveyForm" novalidate>
+      <div class="survey-head">
+        <p class="eyebrow"><span class="marker">3</span> <span id="surveyAudience"></span></p>
+        <h1 class="display" id="surveyHeading"></h1>
+        <p class="lede" id="surveyIntro"></p>
+        <p class="respondent" id="respondentSummary"></p>
+      </div>
+
+      <fieldset class="field field--boxed" id="completedByField" hidden>
+        <legend class="label" id="completedByLegend"></legend>
+        <div class="choices choices--pair" id="completedByChoices" role="radiogroup" aria-labelledby="completedByLegend" aria-required="true"></div>
+        <p class="error" id="completedByError" hidden>Choose who completed this survey.</p>
+      </fieldset>
+
+      <div class="legend-card">
+        <p class="legend-card__title">How the ratings work</p>
+        <ol class="legend-card__scale" id="scaleLegend"></ol>
+        <p class="legend-card__na">Choose <strong>N/A</strong> if a statement does not apply to you, or you do not know.</p>
+      </div>
+
+      <div class="error-summary" id="errorSummary" hidden tabindex="-1" role="alert">
+        <p class="error-summary__title" id="errorSummaryTitle"></p>
+        <ul class="error-summary__list" id="errorSummaryList"></ul>
+      </div>
+
+      <ol class="questions" id="questions"></ol>
+
+      <div class="field field--boxed comment-block">
+        <label class="label" for="comments">Your comments</label>
+        <p class="help" id="commentPrompt"></p>
+        <textarea class="input input--area" id="comments" name="comments" rows="5" aria-describedby="commentPrompt"></textarea>
+        <p class="help help--quiet">Optional.</p>
+      </div>
+
+      <div class="actions actions--submit">
+        <button type="submit" class="btn btn--primary btn--large" id="submitSurvey">Submit my feedback</button>
+        <button type="button" class="btn btn--ghost" id="startOver">Start over</button>
+      </div>
+    </form>
+  </section>
+
+</main>
+
+<footer class="footfeed">
+  <div class="shell">
+    <p>Your answers are used to improve care and are reported against the strengthened Aged Care Quality Standards. If you need help completing this survey, call us on <a href="tel:1300000000">1300 000 000</a> or email <a href="mailto:contact@example.com">contact@example.com</a>.</p>
+  </div>
+</footer>
+
+<!-- ─────────── Confirmation pop-up ─────────── -->
+<div class="overlay" id="overlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalBody" id="modal">
+    <div class="modal__mark" aria-hidden="true">
+      <svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10 25.5 20 35 38 14"/>
+      </svg>
+    </div>
+    <h2 class="modal__title display" id="modalTitle">Thank you for your feedback</h2>
+    <p class="modal__body" id="modalBody">Your responses have been submitted. Feedback from this cycle is reviewed by our quality team, and we publish what we changed as a result.</p>
+    <dl class="receipt" id="receipt"></dl>
+    <div class="modal__actions">
+      <button type="button" class="btn btn--primary" id="modalClose">Done</button>
+      <button type="button" class="btn btn--ghost" id="viewAnswers">See my answers</button>
+    </div>
+    <section class="summary" id="summary" hidden aria-labelledby="summaryTitle" tabindex="0" role="group">
+      <h3 class="summary__title" id="summaryTitle">What you told us</h3>
+      <ol class="summary__list" id="summaryList"></ol>
+      <div class="summary__comment" id="summaryComment" hidden>
+        <p class="summary__comment-label">Your comments</p>
+        <p class="summary__comment-text" id="summaryCommentText"></p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script src="assets/surveys.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
